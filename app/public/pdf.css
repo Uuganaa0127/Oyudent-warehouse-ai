@@ -1,0 +1,71 @@
+dialog#modal:has(.pdf-import){width:min(620px,96vw);max-height:96dvh;padding:20px}
+dialog#modal:has(.pdf-body:not([hidden])){width:min(1180px,96vw)}
+dialog#modal:has(.pdf-import)>.row:first-child{margin-bottom:12px}
+.pdf-import{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;color:var(--ink)}
+.pdf-import :is(.pdf-filebar,.pdf-tools,.pdf-tools>div,.pdf-bottom,.pdf-stats){
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+}
+.pdf-import .pdf-filebar,.pdf-import .pdf-bottom{font-size:13px;color:var(--muted)}
+.pdf-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pdf-import button{padding:7px 11px;font-size:13px;min-height:34px}
+.pdf-import .pdf-drop{
+  border:1.5px dashed #99bcb6;border-radius:12px;background:#f2f9f7;color:var(--brand);
+  display:grid;justify-items:center;white-space:normal;gap:7px;padding:42px 14px;
+}
+.pdf-drop strong{font-size:16px}
+.pdf-drop span{font-weight:400;color:var(--muted)}
+.pdf-import .pdf-drop:hover:not(:disabled){background:var(--tint);border-color:var(--brand)}
+.pdf-import .pdf-tools{flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+.pdf-import .pdf-tools>div{gap:6px}
+.pdf-import .pdf-tools button{min-width:34px;padding:5px 9px}
+.pdf-import :is(.pdf-back,.pdf-next,.pdf-plus,.pdf-minus){font-size:20px;line-height:1.1}
+.pdf-import .pdf-pan[aria-pressed=true],.pdf-import .pdf-done{border-color:#a0c7be;background:var(--tint);color:var(--brand)}
+.pdf-import .pdf-tools label{display:flex;align-items:center;gap:6px}
+.pdf-import .pdf-number{margin:0;font-size:13px;padding:5px 3px 5px 7px;min-height:34px;width:65px}
+.pdf-scale{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.pdf-import .pdf-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,26%);gap:16px}
+.pdf-viewport{
+  display:flex;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+  height:clamp(325px,calc(94dvh - 240px),815px);padding:10px;border-radius:10px;
+  border:1px solid #cfdadd;background:#e4eaec;
+}
+.pdf-page{
+  flex:none;display:block;max-width:none;max-height:none;margin:auto;box-shadow:0 1px 8px #1e383e30;
+  cursor:crosshair;touch-action:none;user-select:none;background:white;
+}
+.pdf-page:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.pdf-import[aria-busy=true] .pdf-page{opacity:.68;cursor:wait!important}
+.pdf-page.pdf-panning{cursor:grab!important}
+.pdf-page.pdf-panning:active{cursor:grabbing!important}
+.pdf-side{display:flex;flex-direction:column;min-width:0;gap:10px}
+.pdf-side h3{font-size:15px}
+.pdf-preview{
+  display:flex;align-items:center;justify-content:center;min-width:0;min-height:100px;
+  height:clamp(120px,24dvh,225px);padding:8px;background:var(--soft);border:1px solid var(--line);border-radius:10px;
+}
+.pdf-preview span{display:grid;justify-items:center;gap:8px;color:var(--muted);font-size:13px}
+.pdf-preview svg{color:#568580}
+.pdf-preview canvas{display:block;max-height:100%;max-width:100%;object-fit:contain}
+.pdf-stats{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.pdf-import .pdf-clear{background:none;border:0;color:var(--brand);min-height:25px;padding:3px 6px}
+.pdf-import p{font-size:13px;margin:0;line-height:1.55}
+.pdf-import .pdf-add{width:100%;padding:10px 6px;white-space:normal;font-size:14px}
+.pdf-copy{border-top:1px solid var(--line);padding-top:10px}
+.pdf-copy summary{font-size:13px;font-weight:600}
+.pdf-copy textarea{font-size:13px;margin:6px 0 10px;resize:vertical}
+.pdf-bottom{padding-top:12px;border-top:1px solid var(--line)}
+.pdf-msg{overflow-wrap:anywhere;line-height:1.5}
+.pdf-msg.pdf-error{color:var(--bad);font-weight:600}
+@media(max-width:730px){
+  dialog#modal:has(.pdf-import){padding:13px}
+  .pdf-import .pdf-body{grid-template-columns:minmax(0,1fr);gap:12px}
+  .pdf-viewport{height:47dvh;min-height:248px}
+  .pdf-import .pdf-tools{gap:7px}
+  .pdf-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,1fr);align-items:center}
+  .pdf-side h3{grid-column:1}.pdf-side .pdf-stats{grid-column:2;grid-row:1;flex-wrap:wrap}
+  .pdf-preview{height:125px;grid-column:1;grid-row:2/4}
+  .pdf-side p{font-size:12px;grid-column:2;grid-row:2}
+  .pdf-side .pdf-add{grid-column:2;grid-row:3;font-size:13px}
+  .pdf-side details{grid-column:1/-1}
+  .pdf-preview span{text-align:center;font-size:12px}
+}

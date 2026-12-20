@@ -1,0 +1,66 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warehouse-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and package Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out the source only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Use Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+      - name: Run offline tests
+        working-directory: app
+        # The hosted Windows Server runner lacks desktop OCR and PDF rendering features.
+        run: node --test --test-skip-pattern="^(Windows OCR detects|An uninstalled language|Render synthetic portrait|PDF timeouts terminate|Two-document cap)"
+      - name: Build and validate the Windows installer
+        run: ./desktop/Build.ps1
+      - name: Stage only the installer and setup instructions
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-Item -LiteralPath ./desktop/Oyudent-Warehouse-2.7.msi)
+          if ($files.Count -ne 1) { throw "Expected one MSI, found $($files.Count)." }
+          $bundle = Join-Path $env:RUNNER_TEMP 'Oyudent'
+          New-Item -ItemType Directory -Path $bundle | Out-Null
+          $installer = Join-Path $bundle 'Oyudent-Warehouse-Setup-2.7.msi'
+          Copy-Item -LiteralPath $files[0].FullName -Destination $installer
+          Copy-Item -LiteralPath 'Connect-GitHub.cmd','Start-Here.txt' -Destination $bundle
+          $hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
+          "$hash  Oyudent-Warehouse-Setup-2.7.msi" | Set-Content -LiteralPath (Join-Path $bundle 'SHA256.txt') -Encoding ascii
+          "Installer SHA-256: $hash" >> $env:GITHUB_STEP_SUMMARY
+      - name: Upload the Windows download
+        id: bundle
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Oyudent-Warehouse-Windows-x64
+          path: ${{ runner.temp }}/Oyudent/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Add a direct download link to this run
+        env:
+          ARTIFACT_URL: ${{ steps.bundle.outputs.artifact-url }}
+        run: |
+          "### [Download Warehouse for Windows]($env:ARTIFACT_URL)" >> $env:GITHUB_STEP_SUMMARY
+          "Extract all files. Install the MSI, run Connect-GitHub.cmd and open Learning > Transfer > Get from GitHub." >> $env:GITHUB_STEP_SUMMARY
+

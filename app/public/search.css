@@ -1,0 +1,30 @@
+dialog:has(.ps-panel){width:min(660px,96vw)}
+.ps-panel,.ps-panel form{display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}
+.ps-panel>p{margin:0}
+.ps-actions{display:flex;flex-wrap:wrap;gap:9px}
+.ps-actions .primary{flex:1;min-width:155px}
+.ps-links small{line-height:1.45}
+.ps-web-tools{margin:8px 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ps-web-tools button,.photoBlock .ps-google{color:var(--brand);background:var(--tint);font-size:13px}
+.ps-web-tools small{color:var(--muted);line-height:1.45;flex:1;min-width:160px}
+.photoBlock .ps-google{width:100%;margin-top:8px}
+.ps-photo-msg{font-size:13px;line-height:1.45;color:#77401c;overflow-wrap:anywhere}
+.ps-photo-msg:empty{display:none}
+.ps-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px}
+.ps-filters button{white-space:normal;font-weight:500;color:var(--brand);min-height:44px}
+.ps-preview{background:var(--tint);color:var(--brand);padding:10px 14px;border-radius:9px;overflow-wrap:anywhere}
+.ps-preview small,.ps-preview b{display:block;color:inherit}
+.ps-preview b{font-size:15px;margin-top:4px}
+.ps-links{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline;color:var(--muted);font-size:13px}
+.ps-links a{font-weight:600}
+.ps-links small,.ps-result small{display:block;font-size:13px;font-weight:400;flex-basis:100%}
+.ps-result{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+.ps-result div{min-width:0}
+.ps-result small{color:var(--brand);margin-top:4px}
+.ps-status{color:var(--ink);font-size:14px}
+.ps-assist{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--tint);border-radius:10px;padding:12px}
+.ps-assist button,.ps-assist input{margin:0;font-size:13px;padding:8px 10px;min-height:38px;min-width:0}
+.ps-assist span{font-size:12px;color:var(--muted)}
+@media(max-width:525px){.ps-assist{grid-template-columns:minmax(0,1fr) auto}.ps-assist .primary{grid-column:1/-1}.ps-assist span{display:none}}
+.ps-panel :is(.ps-items,.ps-status):empty{display:none}
+@media(max-width:490px){.ps-filters{grid-template-columns:1fr}.ps-result{align-items:flex-start}.ps-panel .ps-result button{padding:8px}}

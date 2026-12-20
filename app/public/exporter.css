@@ -1,0 +1,23 @@
+#modal:has(.ex-panel){width:min(540px,95vw)}
+.ex-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.ex-panel p{color:var(--muted);margin:0;font-size:14px;line-height:1.55}
+.ex-panel small{display:block;font-size:13px;color:var(--muted);font-weight:400;overflow-wrap:anywhere;white-space:normal}
+.ex-panel .ex-count,.ex-panel [data-ex-output]{background:var(--tint,#e7f5f0);color:var(--brand);padding:14px 16px;border-radius:12px}
+.ex-panel .ex-count.ex-pending{background:#fff6e6;color:#805127}
+.ex-panel .ex-location{border:1px solid var(--line);padding:14px;display:flex;align-items:center;justify-content:space-between;gap:15px;border-radius:12px}
+.ex-panel .ex-location>div{min-width:0;display:flex;align-items:flex-start;gap:10px}
+.ex-panel .ex-location span{min-width:0}
+.ex-panel .ex-location svg{color:var(--brand);flex:none;margin-top:1px}
+.ex-panel [data-ex-output] button,.ex-panel [data-ex-output] p{margin-top:10px}
+.ex-panel [data-ex-output] small{margin-top:5px;user-select:text}
+.ex-panel [data-ex-output] [data-ex-open]{width:100%;display:flex;align-items:center;gap:8px;justify-content:center;min-height:44px}
+.ex-panel [data-ex-output] p{color:var(--bad,#9f4323)}
+.ex-panel details{padding:14px 0 0;border-top:1px solid var(--line)}
+.ex-panel details p{margin:9px 0 12px}
+.ex-panel details small:not(:empty){margin-top:9px}
+.ex-panel [data-ex-run]{justify-content:center;min-height:44px}
+.ex-panel [hidden]{display:none!important}
+@media(max-width:490px){
+ .ex-panel .ex-location{align-items:stretch;flex-direction:column}
+ .ex-panel button{width:100%;justify-content:center}
+}

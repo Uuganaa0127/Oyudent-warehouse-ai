@@ -1,0 +1,14 @@
+.photoBlock{padding:14px 16px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.photoBlock h3{font-size:15px}.photoBlock button{font-size:13px;padding:7px 10px}
+#gallery{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;align-items:flex-start}
+.photoItem{width:137px;background:white;border-radius:10px;padding:7px;border:1px solid var(--line)}
+.photoItem a{display:block}.photoItem img{object-fit:contain;display:block;width:100%;height:108px}
+.photoItem button{padding:1px 9px;font-size:17px}.photoItem .row{margin-top:7px}
+.photoBlock summary,.photoItem a,.photoBlock p{font-size:13px}.photoBlock p{margin:6px 0}
+.record:has(.listPhoto){display:grid;grid-template-columns:44px 1fr;gap:4px 10px;align-items:center}
+.listPhoto{width:44px;height:44px;object-fit:contain;border-radius:7px;background:white;grid-row:span 2}
+.importNote{font-size:13px;border-left:3px solid #d6a54c;background:#fffaee;padding:9px 12px;color:#744a11}
+.modelPanel{background:var(--soft);padding:16px;border-radius:12px;margin:12px 0 18px}.modelPanel .stack{gap:14px}
+#hw{margin:14px 0}.photoBlock .row,.photoItem,.modelPanel{min-width:0}
+@media(max-width:740px){.photoItem{width:calc(50% - 6px)}.photoBlock{padding:12px}#memory{white-space:normal}.workspace>aside>h3:not(:first-child){display:none}}
+

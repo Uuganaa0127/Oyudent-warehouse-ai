@@ -1,0 +1,85 @@
+#gallery.pg {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:stretch;
+  gap:10px;
+  width:100%;
+  min-width:0;
+  margin:12px 0;
+}
+.pg-stage,.pg-empty,.pg-canvas {
+  position:relative;
+  border-radius:12px;
+  border:1px solid #dfe6e6;
+  overflow:hidden;
+  background:#f1f4f4;
+}
+.pg-stage { aspect-ratio:1.14; max-height:315px; width:100%; min-height:0 }
+#gallery.pg .pg-stage .pg-open { position:absolute; inset:0 }
+#gallery.pg .pg-open,.pg-viewer .pg-full {
+  display:block; width:100%; height:100%; padding:0;
+  border:0; border-radius:0; background:transparent; cursor:zoom-in;
+}
+#gallery.pg .pg-open:focus-visible,.pg-viewer .pg-full:focus-visible { outline-offset:-3px }
+.pg-main { display:block; width:100%; height:100% }
+.pg img,.pg-viewer img { display:block; object-fit:contain; width:100%; height:100%; color:var(--muted); white-space:normal; font-size:12px }
+.pg-flag,.pg-expand {
+  position:absolute; display:inline-flex; align-items:center; justify-content:center;
+  pointer-events:none;
+}
+.pg-flag {
+  bottom:9px; left:9px; background:rgb(12 46 45 / 86%); color:white;
+  border-radius:6px; padding:4px 8px; font-size:11px; font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.pg-expand {
+  top:9px; right:9px; color:var(--ink); background:rgb(255 255 255 / 94%);
+  box-shadow:0 1px 5px #10282320; width:31px; height:31px; border-radius:8px;
+}
+.pg-open:hover .pg-expand { background:var(--brand); color:white }
+.pg-strip { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px }
+#gallery.pg .pg-thumb { position:relative; padding:3px; width:100%; aspect-ratio:1; min-width:0; min-height:0; background:white; overflow:hidden; border-radius:8px }
+#gallery.pg .pg-thumb img { position:absolute; inset:3px; width:calc(100% - 6px); height:calc(100% - 6px) }
+#gallery.pg .pg-thumb[aria-pressed=true] { border-color:var(--brand); box-shadow:inset 0 0 0 1px var(--brand) }
+.pg-tools,.pg-undoBar,.pg-controls {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px;
+  font-size:12px; color:var(--muted);
+}
+.pg-tools .pg-source { margin-right:auto }
+.pg-tools a,.pg-attribution a,.pg-pending a { font-size:12px; font-weight:600 }
+.pg-tools button,.pg-controls button,.pg-undoBar button {
+  display:inline-flex; justify-content:center; align-items:center; gap:5px;
+}
+#gallery.pg .pg-tools button { padding:6px; min-width:32px; min-height:32px; font-size:12px; border-radius:7px }
+#gallery.pg .pg-cover { color:var(--brand); background:var(--tint); border-color:transparent }
+#gallery.pg .pg-cover:hover { border-color:var(--brand) }
+#gallery.pg .pg-remove { color:var(--muted); border-color:transparent; background:transparent }
+#gallery.pg .pg-remove:hover { color:#a83829; background:#ffefec }
+.pg-tools svg { width:16px; height:16px }
+.pg-undoBar { justify-content:space-between; background:var(--tint); color:var(--ink); padding:4px 7px 4px 10px; border-radius:8px }
+#gallery.pg .pg-undo { background:none; border:none; color:var(--brand); padding:6px }
+.pg-pending>div { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:4px }
+.pg-empty {
+  display:grid; justify-items:center; text-align:center; gap:3px;
+  padding:19px 12px; border-style:dashed; border-color:#c3d0d0;
+  font-size:12px; color:var(--muted); line-height:1.5;
+}
+.pg-empty b { color:var(--ink); font-size:13px }
+.pg-empty span { max-width:210px }
+.pg-empty svg { width:26px; height:26px; margin-bottom:5px; color:#488079 }
+dialog#modal:has(.pg-viewer) { width:min(940px,95vw); max-height:96dvh; padding:18px }
+dialog#modal:has(.pg-viewer)>.row:first-child { margin-bottom:12px }
+.pg-canvas { height:min(68dvh,740px); overflow:auto; overscroll-behavior:contain }
+.pg-viewer.pg-magnified .pg-full { width:200%; height:200%; cursor:zoom-out }
+.pg-controls { padding-top:14px; gap:9px; color:var(--ink); font-size:14px }
+.pg-controls button { border-radius:8px; min-height:38px; padding:7px 10px }
+.pg-counter { font-variant-numeric:tabular-nums; text-align:center; min-width:42px }
+.pg-attribution { margin-left:auto; color:var(--muted); font-size:12px }
+@media(max-width:740px){
+  .pg-stage { max-height:280px; aspect-ratio:1.3 }
+  .pg-strip { grid-template-columns:repeat(auto-fill,minmax(47px,1fr)) }
+  #gallery.pg .pg-tools button { min-height:38px; min-width:38px; padding:8px }
+  dialog#modal:has(.pg-viewer) { padding:12px }
+  .pg-canvas { height:60dvh }
+  .pg-controls { gap:6px }
+}
