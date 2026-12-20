@@ -1,7 +1,7 @@
-OYUDENT WAREHOUSE 2.8.1  /  WINDOWS X64
+OYUDENT WAREHOUSE 2.8.2  /  WINDOWS X64
 
 1. Extract the entire ZIP and close older Warehouse windows. Double-click
-   Oyudent-Warehouse-Setup-2.8.1.msi. Open Oyudent Warehouse from Start.
+   Oyudent-Warehouse-Setup-2.8.2.msi. Open Oyudent Warehouse from Start.
    This installer is unsigned. Use only a build you trust. The first launch
    may download and verify Node.js. Keep your earlier data folders in place.
 

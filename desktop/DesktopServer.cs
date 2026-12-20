@@ -64,7 +64,8 @@ internal sealed class DesktopServer : IDisposable
     {
         root = Path.GetFullPath(root).TrimEnd('\\');
         var candidates = new List<string[]> { new [] { root } };
-        if (String.Equals(Path.GetFileName(root), "App-2.8.1", StringComparison.OrdinalIgnoreCase)){
+        if (String.Equals(Path.GetFileName(root), "App-2.8.2", StringComparison.OrdinalIgnoreCase)){
+            candidates.Add(new [] { Path.Combine(Path.GetDirectoryName(root), "App-2.8.1") });
             candidates.Add(new [] { Path.Combine(Path.GetDirectoryName(root), "App-2.8.0") });
             candidates.Add(new [] { Path.Combine(Path.GetDirectoryName(root), "App-2.7.0") });
             candidates.Add(new [] { Path.Combine(Path.GetDirectoryName(root), "App-2.6.0") });
@@ -149,7 +150,7 @@ internal sealed class DesktopServer : IDisposable
                     root = Path.GetFullPath((string)declared);
                 object version;
                 isLegacy = !state.TryGetValue("desktopVersion", out version) ||
-                    !String.Equals(version as string, "2.8.1", StringComparison.Ordinal);
+                    !String.Equals(version as string, "2.8.2", StringComparison.Ordinal);
                 return path;
             }
         }

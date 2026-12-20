@@ -27,8 +27,8 @@ export function portableSize(root=portableRoot){
   const roots=[root];
   // An existing selection in this installation always wins. Read only the
   // previous selection marker on first launch. The runtime verifies the weights.
-  if(basename(app).toLowerCase()==='app-2.8.1')
-    roots.push(join(dirname(app),'App-2.8.0','runtime','translator'),join(dirname(app),'App-2.7.0','runtime','translator'),join(dirname(app),'App-2.6.0','runtime','translator'),join(dirname(app),'App-2.5.0','runtime','translator'),join(dirname(app),'App-2.4.0','runtime','translator'));
+  if(basename(app).toLowerCase()==='app-2.8.2')
+    roots.push(join(dirname(app),'App-2.8.1','runtime','translator'),join(dirname(app),'App-2.8.0','runtime','translator'),join(dirname(app),'App-2.7.0','runtime','translator'),join(dirname(app),'App-2.6.0','runtime','translator'),join(dirname(app),'App-2.5.0','runtime','translator'),join(dirname(app),'App-2.4.0','runtime','translator'));
   for(const path of roots){
     try {
       const marker=join(path,release+'.ready');

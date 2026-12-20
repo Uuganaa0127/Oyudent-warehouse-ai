@@ -143,16 +143,32 @@ internal static class SourceBrowser
             Background=Ink(primary?"#007A72":"#FFFFFF"), Foreground=Ink(primary?"#FFFFFF":"#163C40"),
             BorderBrush=Ink(primary?"#007A72":"#C9DDDA"), Padding=new Thickness(13,7,13,7), Margin=new Thickness(4,0,0,0) };
     }
-    public static async Task<string> Pick(Window owner,string url,string mode)
+    internal const string SpellUrl="https://spellcheck.mn/";
+    internal static bool ValidDraft(string url,string draft){
+        return url==SpellUrl && !String.IsNullOrWhiteSpace(draft) && draft.Length<=1200;
+    }
+    // Read and write plain text only in the visible spelling editor.
+    internal const string Editor=@"if(location.href!=='https://spellcheck.mn/')return false;
+        const fields=[...document.querySelectorAll('[contenteditable=true]')].filter(e=>e.offsetWidth);
+        if(fields.length!==1)return false;
+        const field=fields[0];";
+    internal const string Fill=@"field.innerText=draft;
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+        field.scrollIntoView({block:'center'});
+        const button=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Алдаа шалгах');
+        if(button&&!button.disabled)button.click();
+        return true;";
+    public static async Task<string> Pick(Window owner,string url,string mode,string draft=null)
     {
-        if(mode!="product"&&mode!="catalog"&&mode!="photo")throw new ArgumentException("Unknown source mode.");
+        bool spell=mode=="spell" && ValidDraft(url,draft);
+        if(!spell && mode!="product"&&mode!="catalog"&&mode!="photo")throw new ArgumentException("Unknown source mode.");
         if(!Allowed(url))throw new ArgumentException("Enter a public HTTPS address without credentials or a custom port.");
         bool photo=mode=="photo", closed=false, busy=false, ready=false;
         string result=null, pending=null;
         long revision=0;
         ulong navigation=0;
         var root=new DockPanel();
-        var win=new Window { Title="Oyudent Warehouse   /   Choose a "+mode, Owner=owner,
+        var win=new Window { Title=spell?"Spellcheck.mn": "Oyudent Warehouse   /   Choose a "+mode, Owner=owner,
             WindowStartupLocation=WindowStartupLocation.CenterOwner, Width=Math.Min(1260,SystemParameters.WorkArea.Width*.95),
             Height=Math.Min(880,SystemParameters.WorkArea.Height*.94), MinWidth=680,MinHeight=420,Content=root,
             FontFamily=new FontFamily("Segoe UI"), FontSize=14, Background=Ink("#F3F8F7") };
@@ -161,9 +177,10 @@ internal static class SourceBrowser
         back.ToolTip="Back"; forward.ToolTip="Forward";
         var address=new TextBox { Text=url, Margin=new Thickness(10,0,4,0), Padding=new Thickness(9,5,9,5), VerticalContentAlignment=VerticalAlignment.Center, BorderBrush=Ink("#C9DDDA") };
         bar.Children.Add(back);bar.Children.Add(forward);DockPanel.SetDock(go,Dock.Right);bar.Children.Add(go);bar.Children.Add(address);
+        if(spell)bar.Visibility=Visibility.Collapsed;
         DockPanel.SetDock(bar,Dock.Top);root.Children.Add(bar);
         var panel=new DockPanel {Margin=new Thickness(16,12,16,12)};
-        var use=Control(photo?"Capture photo":"Use this page",true);
+        var use=Control(spell?"Review changes":photo?"Capture photo":"Use this page",true);
         var cancel=Control("Cancel");
         foreach(var b in new[]{use,cancel}){DockPanel.SetDock(b,Dock.Right);panel.Children.Add(b);}
         var instructions=new StackPanel {Margin=new Thickness(0,0,10,0),VerticalAlignment=VerticalAlignment.Center};
@@ -183,7 +200,7 @@ internal static class SourceBrowser
             back.IsEnabled=active && core.CanGoBack;
             forward.IsEnabled=active && core.CanGoForward;
             address.IsEnabled=go.IsEnabled=active;
-            use.IsEnabled=active && ready && (photo?Allowed(core.Source):CanImport(core.Source));
+            use.IsEnabled=active && ready && (spell?core.Source==SpellUrl:photo?Allowed(core.Source):CanImport(core.Source));
         };
         Action<string> visit=target=>{
             if(!Allowed(target)){note.Text="Use a public HTTPS link without credentials or a custom port.";return;}
@@ -205,7 +222,13 @@ internal static class SourceBrowser
             busy=true;refresh();note.Text=photo?"Capturing this view\u2026":"Reading this page\u2026";
             try {
                 string data;
-                if(photo) {
+                if(spell){
+                    if(source!=SpellUrl)throw new InvalidOperationException();
+                    var value=await core.ExecuteScriptAsync("(()=>{"+Editor+"return field.innerText;})()");
+                    string text=json.Deserialize<string>(value);
+                    if(!ValidDraft(source,text) || !value.StartsWith("\""))throw new InvalidOperationException();
+                    data=json.Serialize(new {text=text});
+                }else if(photo) {
                     using(var image=new MemoryStream()){
                         await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,image);
                         if(image.Length<8 || image.Length>8000000)throw new InvalidOperationException();
@@ -223,7 +246,7 @@ internal static class SourceBrowser
                 if(before!=revision || core.Source!=source || !ready)throw new InvalidOperationException();
                 result=data;
                 win.Close();
-            }catch{if(!closed)note.Text=photo?"Try a smaller window or choose a different photo.":"Choose a public product page and try again.";}
+            }catch{if(!closed)note.Text=spell?"Check the editor and keep the text within 1,200 characters.":photo?"Try a smaller window or choose a different photo.":"Choose a public product page and try again.";}
             finally{busy=false;refresh();}
         };
         win.Loaded+=async(s,e)=>{
@@ -267,11 +290,11 @@ internal static class SourceBrowser
                     finally{try{deferral.Complete();}catch{}}
                 };
                 core.FrameNavigationStarting+=(o,a)=>a.Cancel=!Allowed(a.Uri);
-                core.NewWindowRequested+=(o,a)=>{a.Handled=true;if(!busy && a.IsUserInitiated && Allowed(a.Uri))visit(a.Uri);};
+                core.NewWindowRequested+=(o,a)=>{a.Handled=true;if(!spell && !busy && a.IsUserInitiated && Allowed(a.Uri))visit(a.Uri);};
                 core.NavigationStarting+=(o,a)=>{
                     bool direct=pending==a.Uri || pending=="back" || pending=="forward";
                     pending=null;
-                    if(busy || !Allowed(a.Uri) || !(direct || a.IsUserInitiated || a.IsRedirected)){
+                    if((spell && a.Uri!=SpellUrl) || busy || !Allowed(a.Uri) || !(direct || a.IsUserInitiated || a.IsRedirected)){
                         a.Cancel=true;
                         if(!busy)note.Text="Choose a public HTTPS link or enter its address above.";
                         return;
@@ -280,9 +303,26 @@ internal static class SourceBrowser
                 };
                 core.SourceChanged+=(o,a)=>{revision++;address.Text=core.Source;refresh();};
                 core.HistoryChanged+=(o,a)=>refresh();
-                core.NavigationCompleted+=(o,a)=>{
+                core.NavigationCompleted+=async(o,a)=>{
                     if(closed || a.NavigationId!=navigation)return;
                     ready=a.IsSuccess && a.HttpStatusCode>=200 && a.HttpStatusCode<400 && Allowed(core.Source);
+                    if(spell && ready){
+                        ready=false;
+                        note.Text="Opening Spellcheck.mn...";
+                        try{
+                            var script="(draft=>{"+Editor+Fill+"})("+json.Serialize(draft)+")";
+                            for(int i=0;i<40 && !closed && navigation==a.NavigationId && core.Source==SpellUrl;i++){
+                                var ok=await core.ExecuteScriptAsync(script);
+                                if(closed || navigation!=a.NavigationId)return;
+                                if(ok=="true"){ready=true;break;}
+                                await Task.Delay(200);
+                            }
+                        }catch{}
+                        if(closed || navigation!=a.NavigationId)return;
+                        refresh();
+                        note.Text=ready?"Check with Алдаа шалгах. Click flagged words, then review changes.":"Editor unavailable. Cancel and try the external link.";
+                        return;
+                    }
                     refresh();
                     note.Text=!ready?"This page could not load. Try a different link.":
                         photo?"Open the photo you want. Capture the visible area, then crop in Warehouse.":

@@ -124,14 +124,15 @@ internal sealed class Embedded : IDisposable
         string key=null;
         try{
             var data=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Dictionary<string,string>>(raw);
-            string url,mode;
+            string url,mode,draft=null;
             if(!data.TryGetValue("id",out key)||!GuidPattern(key)||!data.TryGetValue("url",out url)||
-               !data.TryGetValue("mode",out mode)||!(mode=="catalog"||mode=="product"||mode=="photo")||
+               !data.TryGetValue("mode",out mode)||!(mode=="catalog"||mode=="product"||mode=="photo"||mode=="spell")||
                !SourceBrowser.Allowed(url))return;
+            if(mode=="spell" && (!data.TryGetValue("draft",out draft)||!SourceBrowser.ValidDraft(url,draft)))return;
             picking=true;
             await System.Windows.Threading.Dispatcher.Yield();
             if(disposed||core.Source!=Home)return;
-            var result=await SourceBrowser.Pick(Window.GetWindow(view),url,mode);
+            var result=await SourceBrowser.Pick(Window.GetWindow(view),url,mode,draft);
             if(!disposed&&core.Source==Home)core.PostWebMessageAsString(key+"\n"+(result??"null"));
         } catch{
             try{if(GuidPattern(key)&&!disposed&&core.Source==Home)core.PostWebMessageAsString(key+"\n{\"failed\":true}");}catch{}

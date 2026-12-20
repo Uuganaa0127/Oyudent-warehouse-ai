@@ -6,12 +6,12 @@ import {drawGallery} from './gallery.js';
 import {qualityChecks} from './quality.js';
 let data=await state(), selected=null, dirty=false,online=false,photos=[],savedScroll=0;
 const desktop=window.chrome?.webview;
-const {googleURL,insideBrowser,pickSource}=await import('./source.js');
+const {googleURL,insideBrowser,pickSource,spellingIssue}=await import('./source.js');
 const {mountPaste}=await import('./paste.js');
 const {cropPhoto}=await import('./crop.js');
-const readProduct=(url,page)=>data.desktopVersion==='2.8.1'?api('readProduct',{url,page}):api('inspect',{url});
-const supported=()=>data.desktopVersion==='2.8.1';
-// An older local service may not serve the v2.8.1 modules. Keep the original editor usable.
+const readProduct=(url,page)=>data.desktopVersion==='2.8.2'?api('readProduct',{url,page}):api('inspect',{url});
+const supported=()=>data.desktopVersion==='2.8.2';
+// An older local service may not serve the v2.8.2 modules. Keep the original editor usable.
 const [{mountPack,detectPack},{findProducts},{openPDF},{showExport},{showLearning}]=supported()?
  await Promise.all([import('./pack.js'),import('./search.js'),import('./pdf.js'),import('./exporter.js'),import('./learning.js')]):[{},{},{},{},{}];
 function setDirty(value){
@@ -100,9 +100,9 @@ function render(){
  const r=selected, example=r===data.sample;
  let generated=null;
  photos=[...(r?.photos||[])];
- const legacy=supported()?'':'<div class="older">An older warehouse server is running. Close the earlier warehouse window and server, then reopen Warehouse 2.8.1 to use product search, packaging, PDF import, learning and folder exports.</div>';
+ const legacy=supported()?'':'<div class="older">An older warehouse server is running. Close the earlier warehouse window and server, then reopen Warehouse 2.8.2 to use product search, packaging, PDF import, learning and folder exports.</div>';
  $('#root').innerHTML=`<header><div class="wrap row between">
- <div class="row tools"><b class="wordmark">${desktop?'Warehouse':'Oyudent Warehouse'}</b><span class="tag">2.8.1</span>
+ <div class="row tools"><b class="wordmark">${desktop?'Warehouse':'Oyudent Warehouse'}</b><span class="tag">2.8.2</span>
  <button id="model">Checking translator…</button></div>
  <div class="row tools"><button id="terms" ${supported()?'':'disabled'}>${icon('book')} Glossary</button>
  <button id="memory">Learning</button><button id="folder" title="${esc(data.folder)}">${icon('folder')} Files</button><button id="export">${icon('export')} Export</button></div>
@@ -168,6 +168,9 @@ function render(){
  <div class="row between translationHead"><h2>Translation review</h2><div class="row"><button id="fresh" type="button" title="Use the glossary and model without previous product examples">Regenerate</button><button id="translate" type="button" class="tint">Translate both</button></div></div>
  ${entry('Монгол нэр','mnName',r.mnName,'Барааны монгол нэр')}
  <div class="grid bilingual"><label>English description<textarea lang="en" rows="6" name="en" maxlength="5000" placeholder="Edit the English draft.">${esc(r.en)}</textarea></label><label>Монгол тайлбар<textarea lang="mn" rows="6" name="mn" maxlength="5000" placeholder="Монгол тайлбараа энд засна уу.">${esc(r.mn)}</textarea></label></div>
+ <div class="row"><strong>Алдаа шалгах · Spellcheck.mn</strong>
+ <button type="button" data-spell="mnName">Монгол нэр</button>
+ <button type="button" data-spell="mn">Монгол тайлбар</button></div>
  <p id="factsCheck" class="importNote" hidden></p>
  <div id="handoff" ${r.approved?'':'hidden'}><h3>Ready for warehouse entry</h3>
  <p>Copy the details into your warehouse form and check the match before saving.</p>
@@ -310,6 +313,9 @@ function render(){
    photos=next;$('#imageURL').value='';renderPhotos();edit();notice('Photos loaded. Save the draft or approve to keep the selection.');
  });
 
+ for(const button of document.querySelectorAll('[data-spell]')){
+   button.onclick=()=>reviewSpelling($('#editor').elements[button.dataset.spell]);
+ }
  $('#editor').onsubmit=e=>e.preventDefault();
  $('#editor').oninput=e=>{
    if(!e.target.name)return;
@@ -526,3 +532,55 @@ if(supported())setInterval(async()=>{
 },15000);
 setInterval(()=>{if(!online&&!document.hidden&&!modal.open)refreshModel()},12000);
 
+
+function reviewSpelling(field){
+ const url='https://spellcheck.mn/', original=field.value;
+ const [start,end]=field.selectionStart!==field.selectionEnd?[field.selectionStart,field.selectionEnd]:[0,original.length];
+ const draft=original.slice(start,end);
+ if(!draft.trim()||draft.length>1200){
+   notice(draft.trim()?'Select up to 1,200 characters in the field first.':'Enter Mongolian text first.');
+   field.focus();return;
+ }
+ popup(field.name==='mn'?'Монгол тайлбар':'Монгол нэр',`
+  <p>Only the text below will go to Spellcheck.mn when you send it. Remove confidential details first.</p>
+  <label>Original · ${draft.length} / 1,200<textarea id="spellOriginal" lang="mn" rows="4" readonly></textarea></label>
+  <div class="row">
+    ${insideBrowser()?'<button class="primary" id="spellSend">Send to Spellcheck.mn</button>':''}
+    <button id="spellCopy">Copy &amp; open website</button>
+    <a href="${url}" target="_blank" rel="noopener noreferrer">Spellcheck.mn ↗</a>
+  </div>
+  <p>Click Алдаа шалгах and choose suggestions. In an external browser, paste the text there first and copy your corrections back here.</p>
+  <label>Corrected text<textarea id="spellResult" lang="mn" rows="4" placeholder="Зассан бичвэр"></textarea></label>
+  <p role="status" id="spellHint"></p>
+  <button class="primary" id="spellApply" disabled>Apply to draft</button>`);
+ const source=$('#spellOriginal'), result=$('#spellResult'), apply=$('#spellApply'),hint=$('#spellHint');
+ source.value=draft;
+ $('#spellCopy').onclick=async()=>{
+   try{await navigator.clipboard.writeText(draft)}
+   catch{source.select();hint.textContent='Press Ctrl+C, then open Spellcheck.mn.';return}
+   hint.textContent='Copied. Paste with Ctrl+V on Spellcheck.mn. If blocked, use the website link.';
+   window.open(url,'_blank','noopener,noreferrer');
+ };
+ const validate=()=>{
+   const change=result.value, next=original.slice(0,start)+change+original.slice(end);
+   const issue=!field.isConnected||field.value!==original?'Draft changed. Reopen spelling review.':
+     spellingIssue(draft,change,field.maxLength)|| (next.length>field.maxLength?'Text exceeds the field limit.':'');
+   hint.textContent=issue||(draft===change?'No changes.':'Review the correction before applying it.');
+   apply.disabled=!!issue||draft===change;
+   return next;
+ };
+ result.oninput=validate;
+ const send=$('#spellSend');
+ if(send)send.onclick=()=>busy(send,'Checking…',async()=>{
+   const response=await pickSource(url,'spell',draft);
+   if(response&&result.isConnected){result.value=response.text;validate()}
+ });
+ apply.onclick=()=>{
+   const next=validate();
+   if(apply.disabled)return;
+   field.value=next;
+   field.dispatchEvent(new Event('input',{bubbles:true}));
+   modal.close();field.focus();field.setSelectionRange(start,start+result.value.length);
+   notice('Spelling applied to the draft. Review before saving.');
+ };
+}

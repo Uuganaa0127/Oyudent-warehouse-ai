@@ -16,7 +16,7 @@ export function safeURL(input,max=2048){
 }
 export const insideBrowser=()=>!!window.chrome?.webview?.postMessage;
 let picking=false;
-export async function pickSource(input,mode='product'){
+export async function pickSource(input,mode='product',draft){
   const url=safeURL(input,8192);
   const desktop=window.chrome?.webview;
   if(!desktop?.postMessage){
@@ -36,9 +36,13 @@ export async function pickSource(input,mode='product'){
       };
       const timer=setTimeout(()=>{stop();reject(Error('The source selection expired. Open the search again.'))},1200000);
       desktop.addEventListener('message',receive);
-      try{desktop.postMessage({id,mode,url})}catch(e){stop();reject(e)}
+      try{desktop.postMessage(mode==='spell'?{id,mode,url,draft}:{id,mode,url})}catch(e){stop();reject(e)}
     });
     if(!result)return null;
+    if(mode==='spell'){
+      if(typeof result.text!=='string'||result.text.length>1200)throw Error('Could not retrieve the correction. Try the external link.');
+      return result;
+    }
     if(result.failed)throw Error('The built-in browser could not open. Use your usual browser and paste the supplier link or photo.');
     if(mode==='photo'){
       if(typeof result.screenshot!=='string'||result.screenshot.length>10800000||!result.screenshot.startsWith('data:image/png;base64,'))throw Error('The captured photo is too large. Zoom out or copy it instead.');
@@ -47,4 +51,13 @@ export async function pickSource(input,mode='product'){
     if(typeof result.html!=='string'||result.html.length>1000000||!result.html.trim())throw Error('Select a loaded supplier page.');
     return {url:safeURL(result.url),html:result.html,selection:String(result.selection||'').slice(0,5000),title:String(result.title||'').slice(0,160)};
   }finally{picking=false}
+}
+
+export function spellingIssue(original,change,limit){
+  if(!change.trim())return 'Enter the corrected text.';
+  if(change.length>1200||change.length>limit)return 'Correction is too long for this field.';
+  if(limit===160 && /[\r\n]/.test(change))return 'Keep the name on one line.';
+  const facts=s=>JSON.stringify(s.match(/[A-Za-z0-9]+(?:[.,/-][A-Za-z0-9]+)*|[%µ°]|(?<!\p{L})(?:мл|мг|кг|мм|см|мкм|г|л|ш)(?!\p{L})/giu)||[]);
+  if(facts(original)!==facts(change))return 'Keep numbers, units and Latin product codes unchanged. Edit these in the product form.';
+  return '';
 }

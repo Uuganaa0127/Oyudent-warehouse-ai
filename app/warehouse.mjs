@@ -242,7 +242,7 @@ export function makeWarehouse(dir,call,deps={}){
     const data=db.get();
     for(const r of data.records)if(r.approved)r.request=requestText(r);
     const split=splitExamples(data.records);
-    return {records:data.records,desktopVersion:'2.8.1',syncCommit:sync.status().commit,sample,model:studio.current().id,provider:studio.current().label,exportWarning,batch:batch.view(),
+    return {records:data.records,desktopVersion:'2.8.2',syncCommit:sync.status().commit,sample,model:studio.current().id,provider:studio.current().label,exportWarning,batch:batch.view(),
       stats:{train:split.train.length,eval:split.evaluation.length,groups:split.groups}}
   },shutdown,openPDF:bytes=>pdf.open(bytes),async upload(type,bytes){
     const p=await storeBytes(dir,type,bytes);
