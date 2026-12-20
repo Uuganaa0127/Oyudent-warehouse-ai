@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {tmpdir} from 'node:os';
-import {uploadLearning,downloadLearning} from './github-data.mjs';
+import {uploadLearning,downloadLearning,latest} from './github-data.mjs';
 import {rmSync,existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,dirname,resolve} from 'node:path';
 import {choose,approvedFolder,validate as verifyFolder} from './exporter.mjs';
@@ -101,7 +101,7 @@ function unique(current,incoming){
   current.forEach(r=>add(r,true));
   return incoming.filter(r=>add(r));
 }
-export function createTransfer(dir,{db,terms,fields,pick=choose,github={uploadLearning,downloadLearning}}){
+export function createTransfer(dir,{db,terms,fields,pick=choose,github={uploadLearning,downloadLearning,latest}}){
   let pending,timer,closed=false;
   const scratch=resolve(tmpdir());
   const temp=()=>mkdtempSync(join(scratch,'Oyudent-Private-'));
@@ -207,5 +207,7 @@ export function createTransfer(dir,{db,terms,fields,pick=choose,github={uploadLe
     return {products:records.length,corrections:corrections.length,terms:glossary.added,runs:runs.added,photos,
       skipped:data.records.length-records.length+glossary.skipped+runs.skipped};
   }
-  return {out,preview,import:receive,githubOut,githubPreview,dispose};
+  return {out,preview,import:receive,githubOut,githubPreview,dispose,
+    syncIO:{temp,remove,bundle,github,inspect:path=>inspect(path,fields),unique,
+      copy:(source,target,file)=>putPhoto(target,file,photo(source,file))}};
 }

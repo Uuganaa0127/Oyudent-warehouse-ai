@@ -8,12 +8,12 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
-$version='2.7.0'
-$productCode='{85CD1BFA-0A84-40CB-AB5E-2D275CC8B19F}'
+$version='2.8.0'
+$productCode='{412B9823-AB99-47E7-9250-9293841DE74B}'
 $upgradeCode='{08EBCEA1-D1E1-4044-AD83-FFABAC57B30E}'
 $packageCode=[guid]::NewGuid().ToString('B').ToUpperInvariant()
 $title='Oyudent Warehouse'
-$target=Join-Path $PSScriptRoot 'Oyudent-Warehouse-2.7.msi'
+$target=Join-Path $PSScriptRoot 'Oyudent-Warehouse-2.8.msi'
 $scratch=Join-Path $PSScriptRoot ('msi-check-'+[guid]::NewGuid().ToString('N'))
 $msi=Join-Path $scratch 'package.msi'
 $cab=Join-Path $scratch 'Warehouse.cab'

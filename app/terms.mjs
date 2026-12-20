@@ -51,6 +51,7 @@ export function createTerms(dir) {
   }
   return {
     list,
+    applySync(incoming){return commit(validate(incoming))},
     merge(incoming) {
       const seen = new Set(entries.map(entry=>key(entry.en)));
       const added = validate(incoming).filter(entry=>!seen.has(key(entry.en))).slice(0,maxTerms-entries.length);

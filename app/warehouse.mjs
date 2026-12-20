@@ -19,6 +19,7 @@ import {productSearch} from './search.mjs';
 import {createPDF} from './pdf.mjs';
 import {enrich,selectMeasurements} from './online-details.mjs';
 import {createExporter} from './exporter.mjs';
+import {createSync} from './sync.mjs';
 import {createTransfer} from './transfer.mjs';
 import {createBaseCache} from './base-cache.mjs';
 
@@ -176,15 +177,25 @@ export function makeWarehouse(dir,call,deps={}){
     catch{exportWarning='Exports are stale. Close exported files and click Refresh exports.'}
   };
   exp();
+  const sync=createSync(dir,db,terms,transfer.syncIO,exp);
+  let waitingForSync=false;
+  const periodic=()=>{
+    const s=sync.status();
+    if(closed||!s.enabled||s.running||s.conflicts.length)return;
+    try{requireIdle()}catch{return}
+    void sync.run({checkOnly:true});
+  };
+  const firstSync=setTimeout(periodic,15000),pollSync=setInterval(periodic,180000);
+  firstSync.unref();pollSync.unref();
   function requireIdle(){
-    if(transferring||cache.status().running||preparing||trainer.status().running||models.describe().switching||translating||evaluation.status().running||batch.view()?.running)
+    if(waitingForSync||sync.status().running||transferring||cache.status().running||preparing||trainer.status().running||models.describe().switching||translating||evaluation.status().running||batch.view()?.running)
       throw Error('Wait for the current import, translation or learning job to finish.');
   }
   const learning=(d=db.get())=>{
     const split=splitExamples(d.records);
     const model=models.describe();
     recommendedSize??=(detectGPU().gpu?.total>=11000?'8b':'4b');
-    return {model,transfer:true,githubData:true,baseCache:cache.status(),training:trainer.status(),portableSize:configuredSize,recommendedSize,preparing,evaluation:evaluation.status(),
+    return {model,sync:{...sync.status(),running:waitingForSync||sync.status().running},transfer:true,githubData:true,baseCache:cache.status(),training:trainer.status(),portableSize:configuredSize,recommendedSize,preparing,evaluation:evaluation.status(),
       corrections:(d.corrections||[]).slice(0,80),count:d.corrections?.length||0,
       train:split.train.length,eval:split.evaluation.length,groups:split.groups,approved:d.records.filter(r=>r.approved).length};
   };
@@ -199,9 +210,15 @@ export function makeWarehouse(dir,call,deps={}){
       await models.pause();
       if(closed)throw Error('Warehouse is closing.');
       trainer.start({size:x.size});
+      waitingForSync=sync.status().enabled;
       clearInterval(resumeTimer);
       resumeTimer=setInterval(()=>{
-        if(!trainer.status().running){clearInterval(resumeTimer);if(!closed&&!studio.current().adapter)models.resume()}
+        if(!trainer.status().running){
+          clearInterval(resumeTimer);
+          waitingForSync=false;
+          if(!closed&&!studio.current().adapter)models.resume();
+          if(!closed&&trainer.status().state==='completed')void sync.run();
+        }
       },900);resumeTimer.unref();
     }catch(e){if(!studio.current().adapter)models.resume();throw e}
     finally{preparing=false}
@@ -216,7 +233,7 @@ export function makeWarehouse(dir,call,deps={}){
     return learning()
   }
   function shutdown(){
-    closed=true;clearInterval(resumeTimer);
+    closed=true;clearInterval(resumeTimer);clearTimeout(firstSync);clearInterval(pollSync);sync.dispose();
     transfer.dispose();cache.dispose();batch.stop();pdf.dispose();evaluation.cancel();
     if(trainer.status().running)trainer.cancel();
     models.dispose()
@@ -225,7 +242,7 @@ export function makeWarehouse(dir,call,deps={}){
     const data=db.get();
     for(const r of data.records)if(r.approved)r.request=requestText(r);
     const split=splitExamples(data.records);
-    return {records:data.records,desktopVersion:'2.7',sample,model:studio.current().id,provider:studio.current().label,exportWarning,batch:batch.view(),
+    return {records:data.records,desktopVersion:'2.8',syncCommit:sync.status().commit,sample,model:studio.current().id,provider:studio.current().label,exportWarning,batch:batch.view(),
       stats:{train:split.train.length,eval:split.evaluation.length,groups:split.groups}}
   },shutdown,openPDF:bytes=>pdf.open(bytes),async upload(type,bytes){
     const p=await storeBytes(dir,type,bytes);
@@ -233,6 +250,18 @@ export function makeWarehouse(dir,call,deps={}){
     return p;
   },async act(action,x){
     if(action==='learning')return learning();
+    if(action==='syncStatus'){
+      const {enabled,commit,message,conflicts,running}=sync.status();
+      return {enabled,commit,message,conflicts:conflicts.length,running};
+    }
+    if(action==='setSync'||action==='syncNow'){
+      requireIdle();
+      if(action==='setSync')sync.configure(x);
+      if(sync.status().enabled)await sync.run({choices:x?.choices||{}});
+      return learning();
+    }
+    if(action==='githubOut'&&sync.status().enabled)throw Error('Use Sync now while automatic sync is on.');
+    if(sync.status().running&&['approve','save','saveTerm','removeTerm'].includes(action))throw Error('Sync in progress. Retry saving in a moment.');
     if(action==='searchProvider')return searchService.status();
     if(action==='configureSearch')return searchService.configure(x.key);
     if(action==='prepareBase'){requireIdle();cache.start(x);return learning()}

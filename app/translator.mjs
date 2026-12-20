@@ -70,7 +70,7 @@ export function previousApps(appRoot, home) {
   const name='Oyudent-Warehouse-Assistant';
   const v2='Oyudent-Warehouse-Agent-v2';
   const roots=[join(home,'Downloads',v2,v2),join(home,'Downloads',v2),join(home,'Downloads',name,name),join(home,'Downloads',name),join(appRoot,'..',name)];
-  if (basename(appRoot).toLowerCase()==='app-2.7.0') roots.unshift(join(dirname(appRoot),'App-2.6.0'),join(dirname(appRoot),'App-2.5.0'),join(dirname(appRoot),'App-2.4.0'),join(dirname(appRoot),'App-2.3.0'),join(dirname(appRoot),'App-2.2.0'),join(dirname(appRoot),'App-2.1.0'));
+  if (basename(appRoot).toLowerCase()==='app-2.8.0') roots.unshift(join(dirname(appRoot),'App-2.7.0'),join(dirname(appRoot),'App-2.6.0'),join(dirname(appRoot),'App-2.5.0'),join(dirname(appRoot),'App-2.4.0'),join(dirname(appRoot),'App-2.3.0'),join(dirname(appRoot),'App-2.2.0'),join(dirname(appRoot),'App-2.1.0'));
   return roots;
 }
 function previousCaches(){

@@ -39,15 +39,15 @@ jobs:
       - name: Stage only the installer and setup instructions
         run: |
           $ErrorActionPreference = 'Stop'
-          $files = @(Get-Item -LiteralPath ./desktop/Oyudent-Warehouse-2.7.msi)
+          $files = @(Get-Item -LiteralPath ./desktop/Oyudent-Warehouse-2.8.msi)
           if ($files.Count -ne 1) { throw "Expected one MSI, found $($files.Count)." }
           $bundle = Join-Path $env:RUNNER_TEMP 'Oyudent'
           New-Item -ItemType Directory -Path $bundle | Out-Null
-          $installer = Join-Path $bundle 'Oyudent-Warehouse-Setup-2.7.msi'
+          $installer = Join-Path $bundle 'Oyudent-Warehouse-Setup-2.8.msi'
           Copy-Item -LiteralPath $files[0].FullName -Destination $installer
           Copy-Item -LiteralPath 'Connect-GitHub.cmd','Start-Here.txt' -Destination $bundle
           $hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
-          "$hash  Oyudent-Warehouse-Setup-2.7.msi" | Set-Content -LiteralPath (Join-Path $bundle 'SHA256.txt') -Encoding ascii
+          "$hash  Oyudent-Warehouse-Setup-2.8.msi" | Set-Content -LiteralPath (Join-Path $bundle 'SHA256.txt') -Encoding ascii
           "Installer SHA-256: $hash" >> $env:GITHUB_STEP_SUMMARY
       - name: Upload the Windows download
         id: bundle

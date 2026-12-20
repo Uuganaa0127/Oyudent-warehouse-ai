@@ -260,10 +260,11 @@ export function createGithubData(api=gh){
     onProgress?.({done:files.size,total:files.size,path:'Learning.json'});
     return {commit,files:files.size};
   }
-  async function uploadLearning(dir,onProgress){
+  async function uploadLearning(dir,onProgress,expected){
     const root=rootPath(dir),files=localFiles(root);
     const data=readLocal(root,'Learning.json',files.get('Learning.json'));
     const item=manifest(data,files),remote=await head(api,true);
+    if(expected&&remote.commit!==expected)throw Error(changed);
     if(remote.files.size&&!item.records.length&&![...files.keys()].some(key=>key.endsWith('.safetensors'))){
       const previous=manifest(await fetchBlob(api,'Learning.json',remote.files.get('Learning.json')),remote.files);
       check(!previous.records.length&&![...remote.files.keys()].some(key=>key.endsWith('.safetensors'))&&
@@ -298,8 +299,12 @@ export function createGithubData(api=gh){
     check(updated.object?.sha===commit,changed);
     return {commit,files:files.size};
   }
-  return {uploadLearning,downloadLearning};
+  async function latest(){
+    await verify(api,false);
+    return sha((await api('GET','/git/ref/heads/main')).object?.sha);
+  }
+  return {uploadLearning,downloadLearning,latest};
 }
 
-export const {uploadLearning,downloadLearning}=createGithubData();
+export const {uploadLearning,downloadLearning,latest}=createGithubData();
 

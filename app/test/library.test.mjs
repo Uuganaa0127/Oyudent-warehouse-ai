@@ -37,7 +37,7 @@ test('Glossary corrections persist and reach new model requests without mutating
    calls.push(body.messages);
    return {choices:[{message:{content:JSON.stringify({en:tray.en,mn:tray.mn,mnName:tray.mnName})}}]};
  })}
- const app=open(); assert.equal(app.state().desktopVersion,'2.7');
+ const app=open(); assert.equal(app.state().desktopVersion,'2.8');
  const {id,...input}=tray;
  await app.act('approve',{...input,confirmed:true});
  const before=app.state().records;

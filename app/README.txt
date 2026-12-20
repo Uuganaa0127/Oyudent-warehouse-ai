@@ -1,11 +1,11 @@
-OYUDENT  /  Warehouse Desktop 2.7  /  Windows x64
+OYUDENT  /  Warehouse Desktop 2.8  /  Windows x64
 
 Start
-Close any earlier Warehouse window and server. Install the MSI on each PC and launch Oyudent Warehouse from Start. The app uses a recent local Node.js installation or downloads a verified Node.js runtime on first launch. The built-in browser requires Microsoft Edge WebView2 Runtime. This is an unsigned application. It opens the product library in a desktop window or a browser when needed. Use System check for runtime details. Keep your older folders in place. Desktop can use an existing Product-data folder from 2.6, 2.5, 2.4, 2.3, 2.2 or 2.1 in place.
+Close any earlier Warehouse window and server. Install the MSI on each PC and launch Oyudent Warehouse from Start. The app uses a recent local Node.js installation or downloads a verified Node.js runtime on first launch. The built-in browser requires Microsoft Edge WebView2 Runtime. This is an unsigned application. It opens the product library in a desktop window or a browser when needed. Use System check for runtime details. Keep your older folders in place. Desktop can use an existing Product-data folder from 2.7, 2.6, 2.5, 2.4, 2.3, 2.2 or 2.1 in place.
 Manual editing works without an AI model. For local translation load one model in Unsloth Studio and choose Connect Unsloth. Supply the local Studio API port and key if required. Keep credentials out of product fields and chat.
 
-Private GitHub backup
-Install GitHub CLI and sign in on each trusted PC with gh auth login --web. The GitHub account needs access to the private Warehouse data repository. In Learning > Transfer, use Back up to GitHub on the main PC and Get from GitHub on the receiving PC. Preview the totals and confirm to import. Uploading replaces the latest shared snapshot and preserves older commits. Edits to existing products are not merged. Maintain one primary PC for backups. A complete backup includes approved data and completed adapters. Never copy private data to the public source repository or its Actions artifacts.
+Private GitHub sync
+Install GitHub CLI, sign in using gh auth login --web and restart Warehouse. On each trusted PC open Learning > Transfer > Enable auto-sync. Warehouse syncs now, after successful training and when it detects new shared changes during its three-minute check. Sync now also sends corrections without training. Review conflicting products and terms in Transfer. Approved records, corrections, product photos and completed adapters are shared. Drafts and deletions stay local. Automatic sync is optional. With sync off, Back up to GitHub replaces the latest shared snapshot. Get from GitHub adds only new records.
 
 Moving learning to another PC by folder or USB
 1. On the source PC, open Learning > Transfer. Choose whether to include product photos. Select Export for another PC and choose a trusted location such as an encrypted USB drive.

@@ -39,6 +39,71 @@ function fixture(t){
   return {source,destination,blank,files};
 }
 
+const product={title:'Tray',ref:'TR-1',source:'Glass tray.',mnName:'Тавиур',en:'Tray.',mn:'Шилэн тавиур.',confirmed:true};
+const enable=app=>app.act('setSync',{enabled:true,confirmed:true});
+async function pair(t,trainer){
+  const {destination,blank}=fixture(t),hub=github();
+  const a=makeWarehouse(blank,undefined,{github:hub,trainer});
+  const b=makeWarehouse(destination,undefined,{github:hub});
+  t.after(()=>{a.shutdown();b.shutdown()});
+  await a.act('approve',product);
+  await a.act('githubOut',{confirmed:true});
+  await enable(a);
+  const state=await enable(b);
+  assert.equal(state.sync.commit,hub.tip,state.sync.message);
+  assert.equal(b.state().records.length,1);
+  return {a,b,hub};
+}
+const correct=(app,en)=>app.act('approve',{...app.state().records.find(x=>x.ref==='TR-1'),en,confirmed:true});
+test('Independent edits merge, conflicting changes wait for a choice, stale choices do not apply',async t=>{
+  const {a,b,hub}=await pair(t);
+  await a.act('approve',{...product,ref:'TR-2',title:'Another'});
+  await b.act('save',{title:'Draft'});
+  await correct(b,'Beta');
+  await a.act('syncNow');
+  await b.act('syncNow');
+  await a.act('syncNow');
+  assert.equal(a.state().records.length,2);
+  assert.equal(b.state().records.length,3);
+  assert.equal(a.state().records.find(x=>x.ref==='TR-1').en,'Beta');
+  await correct(a,'Alpha');
+  await correct(b,'New beta');
+  await a.act('syncNow');
+  const tip=hub.tip;
+  const {sync}=await b.act('syncNow');
+  assert.equal(sync.conflicts.length,1,sync.message);
+  assert.equal(hub.tip,tip);
+  await correct(a,'Latest alpha');
+  await a.act('syncNow');
+  const changed=await b.act('syncNow',{choices:{[sync.conflicts[0].token]:'remote'}});
+  assert.equal(changed.sync.conflicts.length,1);
+  const resolved=await b.act('syncNow',{choices:{[changed.sync.conflicts[0].token]:'remote'}});
+  assert.equal(resolved.sync.conflicts.length,0);
+  assert.equal(b.state().records.find(x=>x.ref==='TR-1').en,'Latest alpha');
+});
+test('Successful training starts sync once, failed training stays local and opt-out persists',async t=>{
+  let job={running:false,state:'idle',available:true};
+  const trainer={status:()=>({...job}),start(){job.running=true;job.state='running'},cancel(){job.running=false}};
+  const {a,b,hub}=await pair(t,trainer);
+  await correct(a,'Training edit');
+  const tip=hub.tip;
+  for(const state of ['failed','completed']){
+    await a.act('train',{confirmed:true,size:'4b'});
+    job.running=false;job.state=state;
+    await new Promise(r=>setTimeout(r,1150));
+    if(state==='failed')assert.equal(hub.tip,tip);
+  }
+  assert.notEqual(hub.tip,tip);
+  await b.act('syncNow');
+  assert.equal(b.state().records[0].en,'Training edit');
+  await a.act('setSync',{enabled:false,confirmed:true});
+  assert.equal((await a.act('learning')).sync.enabled,false);
+});
+test('A changed GitHub head rejects a stale upload before writing blobs',async t=>{
+  const {source}=fixture(t),hub=github();
+  await assert.rejects(hub.uploadLearning(source,undefined,'f'.repeat(40)),/changed/);
+  assert.equal(hub.count('/git/blobs'),0);
+});
 function github(initialized=true){
   const info={id:1504602876,full_name:'Uuganaa0127/Oyudent-warehouse-ai-data',
     private:true,visibility:'private',fork:false,default_branch:'main',permissions:{pull:true,push:true}};

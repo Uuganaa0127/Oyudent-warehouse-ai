@@ -4,7 +4,7 @@ const titles={train:'Training',history:'Corrections',compare:'Accuracy',versions
 const fields={en:'English',mn:'Монгол тайлбар',mnName:'Монгол нэр',title:'Product',source:'Source facts',ref:'Reference',packURL:'Packaging source',dimensions:'Dimensions',packaging:'Packaging',barcode:'Barcode',brand:'Brand',category:'Category'};
 const when=iso=>iso?new Date(iso).toLocaleString('en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 const disabled=value=>value?' disabled':'';
-const running=s=>!!(s.preparing||s.baseCache?.running||s.training.running||s.evaluation.running||s.model.switching);
+const running=s=>!!(s.sync?.running||s.preparing||s.baseCache?.running||s.training.running||s.evaluation.running||s.model.switching);
 const action=(key,name,off=false,style='')=>`<button class="${style}" type="button" data-lrn="${key}"${disabled(off)}>${name}</button>`;
 const note=text=>`<p class="lr-note">${esc(text)}</p>`;
 const metric=(title,value)=>`<div><span>${title}</span><b>${value}</b></div>`;
@@ -78,6 +78,7 @@ export function trainPanel(s,choice){
  const t=s.training, size=trainingSize(s,choice);
  const locked=running(s)||!!s.model.adapter;
  return header('Train a translation model','Each run starts from the selected Qwen3 base and saves a separate LoRA adapter.')+
+    (s.sync?.enabled?header('Automatic sync',s.sync.message||'After successful training',action('tab:transfer','Open Transfer')):'')+
     `<div class="lr-trainer"><div class="lr-run"><label>Training base<select id="lrSize" aria-describedby="lrRequirements"${disabled(locked)}>
       <option value="4b"${size==='4b'?' selected':''}>Qwen3 4B · Lower memory use</option>
       <option value="8b"${size==='8b'?' selected':''}>Qwen3 8B · 9 GiB free VRAM required</option>
@@ -251,16 +252,30 @@ function transferSummary(title,result,controls=''){
    ${controls}
  </section>`;
 }
+function syncPanel(s){
+ const m=s.sync;
+ if(!m)return '';
+ const locked=running(s);
+ const issues=(m.conflicts||[]).map((item,i)=>`<div class="lr-panel"><h4>${esc(item.name)}</h4>
+ ${item.fields.map(([field,a,b])=>`<strong>${esc(field)}</strong><div class="lr-pair"><p>This PC<br>${esc(a||'—')}</p><p>GitHub<br>${esc(b||'—')}</p></div>`).join('')}
+ <label>Keep this version<select id="syncChoice${i}"><option value="">Choose a version</option><option value="local">This PC</option><option value="remote">GitHub</option></select></label></div>`).join('');
+ return `<section class="lr-panel">${header('Automatic sync · '+(m.enabled?'On':'Off'),m.message||'Share approved changes and completed models between trusted PCs.',action('setSync',m.enabled?'Turn off':'Enable auto-sync',locked))}
+ ${note('After successful training, Warehouse syncs approved products, photos, glossary terms and completed adapters. It checks for changes every 3 minutes while open. Deletions stay local.')}
+ ${m.last?note('Last sync '+when(m.last)+' · '+m.commit.slice(0,8)):''}
+ ${issues}
+ ${m.enabled?action('syncNow',issues?'Apply choices and sync':'Sync now',locked,'primary'):''}</section>`;
+}
 export function transferPanel(s,t={photos:true}){
  const locked=running(s),github=s.githubData===true;
  const {preview,exported,imported}=t;
  return header('Move learning between PCs','Transfer approved products and their approved correction history, glossary terms and completed LoRA adapters with saved training and test sets. Draft products, API keys and base models stay on this PC.')+
+ syncPanel(s)+
  `<div class="lr-pair lr-steps lr-transfer-options">
    <div><h4>1 · On the sending PC</h4>
      <p>${Number(s.approved||0)} approved products and ${Number(s.model?.versions?.length||0)} completed adapters on this PC. You can transfer examples before training.</p>
      <label class="check"><input id="lrPhotos" type="checkbox"${t.photos?' checked':''}${disabled(locked)}>Include product photos</label>
      <div class="row">${action('transferOut','Export for another PC',locked,'primary')}
-     ${github?action('githubOut','Back up to GitHub',locked):''}</div></div>
+     ${github&&!s.sync?.enabled?action('githubOut','Back up to GitHub',locked):''}</div></div>
    <div><h4>2 · On the receiving PC</h4><p>Review the contents before importing. This is a one-time copy.</p>
      <p>Existing products and terms stay unchanged, even if edited on the other PC.</p>
      <div class="row">${action('transferPreview','Choose transfer folder',locked,'primary')}
@@ -323,7 +338,7 @@ export async function showLearning({refresh,modelHelp}){
        $('.close').disabled=true;
        modal.addEventListener('cancel',keepOpen);
      }
-     const message=action==='githubOut'?'Backing up to private GitHub. Keep Warehouse open.':
+     const message=action==='syncNow'||action==='setSync'?'Updating private sync. Keep Warehouse open.':action==='githubOut'?'Backing up to private GitHub. Keep Warehouse open.':
        action==='githubPreview'?'Downloading the GitHub backup for review. Keep Warehouse open.':
        action==='transferPreview'?'Reading the transfer folder for review.':transferring?'Transferring data. Keep Warehouse open.':'Updating the local model. Keep Warehouse open.';
      root.insertAdjacentHTML('afterbegin','<p class="lr-note" role="status">'+message+'</p>');
@@ -363,6 +378,21 @@ export async function showLearning({refresh,modelHelp}){
    const btn=e.target.closest('[data-lrn]');if(!btn||working)return;
    const [key,value]=btn.dataset.lrn.split(':');
    if(key==='tab'){tab=value;$('#modalError').textContent='';render();modal.scrollTop=0;return}
+   if(key==='setSync'){
+     const enabled=!s.sync.enabled;
+     if(confirm(enabled?'Trust the private Warehouse GitHub repository and sync now? This PC will automatically send and receive approved records, photos, corrections, terms and completed adapters. Keep Warehouse open until sync finishes.':'Turn off automatic sync on this PC?'))return go(key,{enabled,confirmed:true});
+     return;
+   }
+   if(key==='syncNow'){
+     const choices={};
+     for(const [i,c] of s.sync.conflicts.entries()){
+       const select=$('#syncChoice'+i);
+       if(!select.value){select.focus();error(Error('Choose a version for each conflict.'));return}
+       choices[c.token]=select.value;
+     }
+     if(s.sync.conflicts.length&&!confirm('Use the selected versions on this PC and in the shared backup?'))return;
+     return go(key,{choices});
+   }
    if(transferAction(key)){
      if(tab!=='transfer'||s.transfer!==true)return;
      if(key==='transferDismiss'){transfer.preview=null;render();return}

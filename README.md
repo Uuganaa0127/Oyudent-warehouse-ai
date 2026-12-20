@@ -15,9 +15,11 @@ See [Start-Here.txt](Start-Here.txt) for setup details. The unsigned Windows x64
 
 This public repository contains only software, tests and build instructions. Windows builds have read-only source access and never access the private backup. The data repository is deliberately restricted by owner, name, numeric ID, main branch and private visibility. Neither the workflow nor this application asks for a token in the product editor.
 
-Use **Back up to GitHub** on the primary PC after approving corrections or finishing training. This uploads a new snapshot of approved records, approved corrections, terminology, optional photos and supported completed LoRA runs. Older snapshots remain in private Git history. Drafts, credentials, job logs and base models are excluded. Keep private data out of public issues, commits, Actions artifacts and build logs.
+On each trusted PC select **Learning → Transfer → Enable auto-sync** once. This immediately syncs the two libraries. A successful training run sends approved records, corrections, glossary terms, product photos and completed adapters to the private repository. Open PCs check for shared changes every three minutes. Use **Sync now** to send corrections without training or fetch a new version immediately. Automatic sync never loads a new adapter for you.
 
-**Get from GitHub** previews a single commit. A confirmed import adds new records without overwriting local ones. This is manual transfer. Edits to existing products and glossary terms are not synchronized. Keep one PC as the primary source. For larger transfers or offline use, choose **Export for another PC** and **Choose transfer folder** on the destination.
+Changes to different products are combined. When both PCs change the same record or term, choose the version to keep in Transfer. The app checks that your choices still match the versions you reviewed. Drafts stay on their original PC. Deletions do not propagate. Existing adapters cannot be overwritten. If a barcode or REF matches a different product, fix the duplicate before retrying. Offline failures keep the local training output and retry on the next check.
+
+Keep this option off for manual transfer. **Get from GitHub** previews a snapshot and skips existing records. **Back up to GitHub** replaces the shared snapshot after confirmation. Earlier snapshots remain in private Git history. Never include private data in public commits, artifacts or logs.
 
 For inference with a saved adapter, install Unsloth Studio and use **Learning → Models → Prepare base → Load model**. Qwen3 4B and 8B adapters require their respective base models. Start with 4B on an 8 GB GPU. The 8B training profile checks for 9 GiB of free GPU memory. Local training downloads model weights separately.
 
@@ -32,7 +34,7 @@ Set-Location ..
 ./desktop/Build.ps1 -CheckDesktop
 ```
 
-The build restores the pinned Microsoft WebView2 package from NuGet. For an offline build, pass `-WebViewDirectory` with the matching .NET Framework SDK DLLs and the x64 loader. The MSI is written to `desktop/Oyudent-Warehouse-2.7.msi`. The local desktop check needs the WebView2 Runtime. CI uses the Windows Server build agent, omits desktop-only OCR and PDF integration cases, and checks MSI installation planning without installing the product.
+The build restores the pinned Microsoft WebView2 package from NuGet. For an offline build, pass `-WebViewDirectory` with the matching .NET Framework SDK DLLs and the x64 loader. The MSI is written to `desktop/Oyudent-Warehouse-2.8.msi`. The local desktop check needs the WebView2 Runtime. CI uses the Windows Server build agent, omits desktop-only OCR and PDF integration cases, and checks MSI installation planning without installing the product.
 
 For the browser interface run `app/Start-Warehouse.cmd`. See [application notes](app/README.txt) for supplier search, PDF extraction, label reading and local model setup. Always review source facts, translations, product codes and photos before approval.
 
