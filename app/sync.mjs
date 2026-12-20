@@ -42,7 +42,7 @@ function mergeRuns(local,remote,dir){
         throw Error('Two different training runs share the name '+name+'. Both copies were kept.');
     }
   }
-  importRuns(local,remote);
+  importRuns(remote,local);
 }
 export function createSync(dir,db,terms,io,refresh){
   const state=database(dir,'Sync.json',{enabled:false,base:{},commit:'',last:'',message:''});
@@ -100,7 +100,7 @@ export function createSync(dir,db,terms,io,refresh){
         if(row)row.revision=Math.max(row.revision,c.revision);
       }
       mergeRuns(local,remote,dir);
-      const n=importRuns(remote,merged);
+      const n=importRuns(merged,remote);
       if(n.skipped||n.added!==new Set([...runNames(local),...runNames(remote)]).size||previewRuns(merged).skipped)throw Error('Adapter merge was incomplete. Both copies were kept.');
       writeFileSync(join(merged,'Learning.json'),JSON.stringify({type:'Oyudent Learning',version:1,records:rows,terms:glossary,corrections}),{flag:'wx'});
       io.inspect(merged);
@@ -108,7 +108,7 @@ export function createSync(dir,db,terms,io,refresh){
       const sent=await io.github.uploadLearning(merged,undefined,commit);
       if(closed)return;
       if(stamp!==digest([db.get(),terms.list()]))throw Error('This PC changed during sync. Review and sync again.');
-      importRuns(merged,dir);
+      importRuns(dir,merged);
       terms.applySync(glossary);
       db.update(d=>{
         d.records=[...drafts,...incoming.map(r=>({...previous.get(r.id),...r}))].sort((x,y)=>y.updated.localeCompare(x.updated));

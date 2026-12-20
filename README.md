@@ -34,7 +34,7 @@ Set-Location ..
 ./desktop/Build.ps1 -CheckDesktop
 ```
 
-The build restores the pinned Microsoft WebView2 package from NuGet. For an offline build, pass `-WebViewDirectory` with the matching .NET Framework SDK DLLs and the x64 loader. The MSI is written to `desktop/Oyudent-Warehouse-2.8.msi`. The local desktop check needs the WebView2 Runtime. CI uses the Windows Server build agent, omits desktop-only OCR and PDF integration cases, and checks MSI installation planning without installing the product.
+The build restores the pinned Microsoft WebView2 package from NuGet. For an offline build, pass `-WebViewDirectory` with the matching .NET Framework SDK DLLs and the x64 loader. The MSI is written to `desktop/Oyudent-Warehouse-2.8.1.msi`. The local desktop check needs the WebView2 Runtime. CI uses the Windows Server build agent, omits desktop-only OCR and PDF integration cases, and checks MSI installation planning without installing the product.
 
 For the browser interface run `app/Start-Warehouse.cmd`. See [application notes](app/README.txt) for supplier search, PDF extraction, label reading and local model setup. Always review source facts, translations, product codes and photos before approval.
 

@@ -17,7 +17,7 @@ using Path=System.IO.Path;
 internal static class Program {
     internal const string Title="Oyudent Warehouse";
     internal static readonly string Home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Oyudent","WarehouseDesktop");
-    internal static readonly string Package=Path.Combine(Home,"App-2.8.0");
+    internal static readonly string Package=Path.Combine(Home,"App-2.8.1");
     internal static string SDK;
     internal static Window Shell(){
         using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("Shell.xaml"))
@@ -174,7 +174,7 @@ internal sealed class Interface {
             if(closing)return;
             await server.EnsureAsync(Program.Package);
             if(closing)return;
-            note=server.Legacy?"An earlier Warehouse service is running. Finish your work, close its original window and reopen this EXE for all version 2.8 features.":"";
+            note=server.Legacy?"An earlier Warehouse service is running. Finish your work, close its original window and reopen this EXE for all version 2.8.1 features.":"";
             await Refresh();
             clock.Start();
             if(enter&&state!=null&&state.Online)await Products();
@@ -243,10 +243,10 @@ internal sealed class Interface {
           foreach(string exe in new[]{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),"Microsoft","Edge","Application","msedge.exe"),Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Microsoft","Edge","Application","msedge.exe"),Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Google","Chrome","Application","chrome.exe")}){
             if(!File.Exists(exe))continue;
             Process.Start(new ProcessStartInfo(exe,"--app="+URL){UseShellExecute=false});
-            note=server.Legacy?"Your browser is connected to an earlier Warehouse service. Close the old service and reopen this EXE to use version 2.8.":"The product library opened in its own window. Keep System check open while you work.";
+            note=server.Legacy?"Your browser is connected to an earlier Warehouse service. Close the old service and reopen this EXE to use version 2.8.1.":"The product library opened in its own window. Keep System check open while you work.";
             Notify(note);return;
           }
-          note=server.Legacy?"An earlier Warehouse service is running. Close it and reopen this EXE to use version 2.8.":"Keep this window open while using the product library in your browser.";Notify(note);External(URL);
+          note=server.Legacy?"An earlier Warehouse service is running. Close it and reopen this EXE to use version 2.8.1.":"Keep this window open while using the product library in your browser.";Notify(note);External(URL);
         }catch(Exception e){Notify(e.GetBaseException().Message);}
     }
 }

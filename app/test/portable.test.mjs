@@ -69,7 +69,8 @@ test('Legacy and failed installs retain 4B. Selecting 8B and rolling back does n
 
 test('2.8 locates earlier Warehouse installations and skips incomplete or modified cache files',async t=>{
   const dir=fixture(t);
-  const [old27,old26,old25,old24,old23,old22]=previousApps(join(dir,'App-2.8.0'),dir);
+  const [old28,old27,old26,old25,old24,old23,old22]=previousApps(join(dir,'App-2.8.1'),dir);
+  assert.equal(old28,join(dir,'App-2.8.0'));
   assert.equal(old27,join(dir,'App-2.7.0'));
   assert.equal(old26,join(dir,'App-2.6.0'));
   assert.equal(old25,join(dir,'App-2.5.0'));
@@ -85,7 +86,7 @@ test('2.8 locates earlier Warehouse installations and skips incomplete or modifi
 });
 
 test('Upgrading carries over an existing 8B model choice until 4B is explicitly selected',t=>{
-  const dir=fixture(t),old=join(dir,'App-2.4.0','runtime','translator'),current=join(dir,'App-2.8.0','runtime','translator');
+  const dir=fixture(t),old=join(dir,'App-2.4.0','runtime','translator'),current=join(dir,'App-2.8.1','runtime','translator');
   mkdirSync(old,{recursive:true});
   writeFileSync(join(old,release+'.ready'),portableModels['8b'].hash);
   assert.equal(portableSize(current),'8b');
@@ -95,7 +96,7 @@ test('Upgrading carries over an existing 8B model choice until 4B is explicitly 
 });
 
 test('Normal startup is offline and declines tampered weights before running a server',t=>{
-  const dir=fixture(t),app=join(dir,'App-2.8.0');
+  const dir=fixture(t),app=join(dir,'App-2.8.1');
   mkdirSync(app);
   for(const file of ['gpu.mjs','portable.mjs','translator.mjs'])copyFileSync(join(import.meta.dirname,'..',file),join(app,file));
   const start=()=>spawnSync(process.execPath,[join(app,'translator.mjs'),'--if-installed'],{

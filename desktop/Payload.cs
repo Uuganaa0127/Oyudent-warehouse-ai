@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 
 [assembly: AssemblyTitle("Oyudent Warehouse Agent")]
 [assembly: AssemblyDescription("Oyudent Warehouse Desktop")]
-[assembly: AssemblyVersion("2.8.0.0")]
+[assembly: AssemblyVersion("2.8.1.0")]
 
 internal static class Payload
 {

@@ -9,9 +9,9 @@ const desktop=window.chrome?.webview;
 const {googleURL,insideBrowser,pickSource}=await import('./source.js');
 const {mountPaste}=await import('./paste.js');
 const {cropPhoto}=await import('./crop.js');
-const readProduct=(url,page)=>data.desktopVersion==='2.8'?api('readProduct',{url,page}):api('inspect',{url});
-const supported=()=>data.desktopVersion==='2.8';
-// An older local service may not serve the v2.8 modules. Keep the original editor usable.
+const readProduct=(url,page)=>data.desktopVersion==='2.8.1'?api('readProduct',{url,page}):api('inspect',{url});
+const supported=()=>data.desktopVersion==='2.8.1';
+// An older local service may not serve the v2.8.1 modules. Keep the original editor usable.
 const [{mountPack,detectPack},{findProducts},{openPDF},{showExport},{showLearning}]=supported()?
  await Promise.all([import('./pack.js'),import('./search.js'),import('./pdf.js'),import('./exporter.js'),import('./learning.js')]):[{},{},{},{},{}];
 function setDirty(value){
@@ -100,9 +100,9 @@ function render(){
  const r=selected, example=r===data.sample;
  let generated=null;
  photos=[...(r?.photos||[])];
- const legacy=supported()?'':'<div class="older">An older warehouse server is running. Close the earlier warehouse window and server, then reopen Warehouse 2.8 to use product search, packaging, PDF import, learning and folder exports.</div>';
+ const legacy=supported()?'':'<div class="older">An older warehouse server is running. Close the earlier warehouse window and server, then reopen Warehouse 2.8.1 to use product search, packaging, PDF import, learning and folder exports.</div>';
  $('#root').innerHTML=`<header><div class="wrap row between">
- <div class="row tools"><b class="wordmark">${desktop?'Warehouse':'Oyudent Warehouse'}</b><span class="tag">2.8</span>
+ <div class="row tools"><b class="wordmark">${desktop?'Warehouse':'Oyudent Warehouse'}</b><span class="tag">2.8.1</span>
  <button id="model">Checking translator…</button></div>
  <div class="row tools"><button id="terms" ${supported()?'':'disabled'}>${icon('book')} Glossary</button>
  <button id="memory">Learning</button><button id="folder" title="${esc(data.folder)}">${icon('folder')} Files</button><button id="export">${icon('export')} Export</button></div>

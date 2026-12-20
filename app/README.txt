@@ -1,4 +1,4 @@
-OYUDENT  /  Warehouse Desktop 2.8  /  Windows x64
+OYUDENT  /  Warehouse Desktop 2.8.1  /  Windows x64
 
 Start
 Close any earlier Warehouse window and server. Install the MSI on each PC and launch Oyudent Warehouse from Start. The app uses a recent local Node.js installation or downloads a verified Node.js runtime on first launch. The built-in browser requires Microsoft Edge WebView2 Runtime. This is an unsigned application. It opens the product library in a desktop window or a browser when needed. Use System check for runtime details. Keep your older folders in place. Desktop can use an existing Product-data folder from 2.7, 2.6, 2.5, 2.4, 2.3, 2.2 or 2.1 in place.

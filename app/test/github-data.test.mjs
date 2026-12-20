@@ -104,6 +104,30 @@ test('A changed GitHub head rejects a stale upload before writing blobs',async t
   await assert.rejects(hub.uploadLearning(source,undefined,'f'.repeat(40)),/changed/);
   assert.equal(hub.count('/git/blobs'),0);
 });
+test('Two PCs retain independent completed adapter runs and repeated sync is a no-op',async t=>{
+  const {destination,blank}=fixture(t),hub=github();
+  const a=makeWarehouse(blank,undefined,{github:hub}),b=makeWarehouse(destination,undefined,{github:hub});
+  t.after(()=>{a.shutdown();b.shutdown()});
+  for(const [root,n] of [[blank,1],[destination,2]]){
+    const id='2026-12-21-00-01-0'+n+'-ABc123',folder=join(root,'Adapters',id),dest=join(folder,'adapter');
+    mkdirSync(dest,{recursive:true});
+    const model='unsloth/Qwen3-8B-unsloth-bnb-4bit';
+    writeFileSync(join(folder,'result.json'),JSON.stringify({run:id,state:'completed',size:'8b',model,examples:3}));
+    writeFileSync(join(folder,'Unsloth-eval.jsonl'),'');
+    writeFileSync(join(dest,'adapter_config.json'),JSON.stringify({peft_type:'LORA',base_model_name_or_path:model}));
+    writeFileSync(join(dest,'adapter_model.safetensors'),'fixture'+n);
+  }
+  await a.act('githubOut',{confirmed:true});
+  for(const app of [b,a]){
+    const res=await enable(app);
+    assert.equal(res.model.versions.length,2,res.sync.message);
+    assert.equal(res.sync.commit,hub.tip);
+  }
+  const tip=hub.tip;
+  const retry=await b.act('syncNow');
+  assert.match(retry.sync.message,/Synced/);
+  assert.equal(tip,hub.tip);
+});
 function github(initialized=true){
   const info={id:1504602876,full_name:'Uuganaa0127/Oyudent-warehouse-ai-data',
     private:true,visibility:'private',fork:false,default_branch:'main',permissions:{pull:true,push:true}};
